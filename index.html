@@ -126,8 +126,9 @@
   .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;cursor:pointer;z-index:2}
   .fechar::before,.fechar::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:1.5px;background:var(--prata)}
   .fechar::before{transform:translate(-50%,-50%) rotate(45deg)} .fechar::after{transform:translate(-50%,-50%) rotate(-45deg)}
-  .formulario{position:relative;flex:1;margin:0 12px 12px;background:#fff;overflow:hidden}
-  .formulario iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .formulario{position:relative;flex:1;margin:0 12px 12px;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+  /* iPhone: o Safari estica o iframe até a largura do Forms; width:1px + min-width:100% prende na largura da janela */
+  .formulario iframe{position:absolute;top:0;left:0;width:1px;min-width:100%;max-width:100%;height:100%;border:0;display:block}
   .aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;
     background:var(--azul);color:var(--prata);font-size:16px;letter-spacing:.08em;line-height:1.6}
 
@@ -234,7 +235,7 @@
       carregou=true;
       if(FORM_URL){
         var f=document.createElement('iframe');
-        f.src=linkEmbutido(FORM_URL); f.title='Formulário de confirmação de presença'; f.loading='eager';
+        f.src=linkEmbutido(FORM_URL); f.title='Formulário de confirmação de presença'; f.setAttribute('scrolling','yes'); f.setAttribute('width','100%');
         formulario.appendChild(f);
       } else {
         formulario.innerHTML='<div class="aviso">A confirmação de presença estará disponível em breve.</div>';
