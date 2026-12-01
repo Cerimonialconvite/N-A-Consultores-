@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>N&amp;A Consultores · Convite</title>
 <meta name="description" content="19 de dezembro de 2026 · às 17h · Toque para abrir o convite.">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
   :root{ --azul:#06245e; --azul-fundo:#031a47; --prata:#e3e7ee; --prata-escuro:#aab3c2; }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:var(--azul-fundo);overflow:hidden}
-  body{font-family:"Cinzel",Georgia,serif;color:var(--prata);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+  body{touch-action:manipulation;font-family:"Cinzel",Georgia,serif;color:var(--prata);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 
   /* fundo desfocado que preenche as sobras da tela */
   .entorno{position:fixed;inset:-40px;background:url(img/fundo.jpg) center/cover;filter:blur(30px) brightness(.55) saturate(1.1)}
@@ -114,9 +114,12 @@
     background:rgba(2,14,40,.86);
     opacity:0;pointer-events:none;transition:opacity .45s ease}
   .janela.aberta{opacity:1;pointer-events:auto}
-  .painel{position:relative;display:flex;flex-direction:column;width:320px;height:569px;max-width:94%;max-height:90%;flex:none;
+  /* mesma regra de tamanho do palco: segue a tela do celular (9:16), sem depender de zoom */
+  .painel{position:relative;display:flex;flex-direction:column;flex:none;
+    width:min(94vw, 90vh * 9 / 16);height:min(90vh, 94vw * 16 / 9);
     background:linear-gradient(180deg,#0a2d6e,#06245e 30%,#041c4c);border:1px solid rgba(227,231,238,.55);
     box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  @supports (height:100dvh){ .painel{width:min(94vw, 90dvh * 9 / 16);height:min(90dvh, 94vw * 16 / 9)} }
   .painel::before{content:"";position:absolute;inset:7px;border:1px solid rgba(227,231,238,.22);pointer-events:none}
   .painel header{padding:22px 54px 16px;text-align:center}
   .painel h2{font-weight:400;font-size:clamp(17px,4.6vw,22px);letter-spacing:.16em;text-transform:uppercase;color:var(--prata)}
@@ -229,16 +232,7 @@
     u=u.replace(/\/viewform.*$/,'/viewform');
     return u+(u.indexOf('?')>-1?'&':'?')+'embedded=true';
   }
-  var painel=document.querySelector('.painel');
-  function dimensiona(){
-    var v=window.visualViewport, w=v?v.width:window.innerWidth, h=v?v.height:window.innerHeight;
-    var ph=Math.min(h*0.9, w*0.94*16/9), pw=ph*9/16;
-    painel.style.width=Math.round(pw)+'px'; painel.style.height=Math.round(ph)+'px';
-  }
-  window.addEventListener('resize',dimensiona);
-  if(window.visualViewport) visualViewport.addEventListener('resize',dimensiona);
   function abrir(){
-    dimensiona();
     if(!carregou){
       carregou=true;
       if(FORM_URL){
