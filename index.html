@@ -34,7 +34,7 @@
   .entorno{position:fixed;inset:-40px;background:url(img/fundo.jpg) center/cover;filter:blur(30px) brightness(.55) saturate(1.1)}
 
   /* palco 9:16 */
-  .palco{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  .palco{z-index:1;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
     width:min(100vw, 100dvh * 9 / 16);height:min(100dvh, 100vw * 16 / 9);
     overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.45)}
   @supports not (height:100dvh){ .palco{width:min(100vw, 100vh * 9 / 16);height:min(100vh, 100vw * 16 / 9)} }
@@ -110,26 +110,25 @@
   @keyframes anel{0%,100%{box-shadow:0 0 0 0 rgba(227,231,238,0);opacity:1}50%{box-shadow:0 0 22px 3px rgba(227,231,238,.28);opacity:1}}
 
   /* confirmação de presença */
-  .janela{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-    background:rgba(2,14,40,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  .janela{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:rgba(2,14,40,.86);
     opacity:0;pointer-events:none;transition:opacity .45s ease}
   .janela.aberta{opacity:1;pointer-events:auto}
-  .painel{position:relative;display:flex;flex-direction:column;
-    width:min(94vw, 90dvh * 9 / 16);height:min(90dvh, 94vw * 16 / 9);
+  .painel{position:relative;display:flex;flex-direction:column;width:320px;height:569px;max-width:94%;max-height:90%;flex:none;
     background:linear-gradient(180deg,#0a2d6e,#06245e 30%,#041c4c);border:1px solid rgba(227,231,238,.55);
     box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  @supports not (height:100dvh){ .painel{width:min(94vw, 90vh * 9 / 16);height:min(90vh, 94vw * 16 / 9)} }
   .painel::before{content:"";position:absolute;inset:7px;border:1px solid rgba(227,231,238,.22);pointer-events:none}
   .painel header{padding:22px 54px 16px;text-align:center}
   .painel h2{font-weight:400;font-size:clamp(17px,4.6vw,22px);letter-spacing:.16em;text-transform:uppercase;color:var(--prata)}
   .painel header span{display:block;width:44%;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--prata-escuro),transparent)}
   .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;cursor:pointer;z-index:2}
+  .fechar:focus{outline:none}
   .fechar::before,.fechar::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:1.5px;background:var(--prata)}
   .fechar::before{transform:translate(-50%,-50%) rotate(45deg)} .fechar::after{transform:translate(-50%,-50%) rotate(-45deg)}
   .formulario{position:relative;flex:1;margin:0 12px 12px;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
   /* iPhone: o Safari estica o iframe até a largura do Forms; width:1px + min-width:100% prende na largura da janela */
   .formulario iframe{position:absolute;top:0;left:0;width:1px;min-width:100%;max-width:100%;height:100%;border:0;display:block}
-  .aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;
+  .aviso{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;
     background:var(--azul);color:var(--prata);font-size:16px;letter-spacing:.08em;line-height:1.6}
 
   @media (prefers-reduced-motion: reduce){
@@ -230,7 +229,16 @@
     u=u.replace(/\/viewform.*$/,'/viewform');
     return u+(u.indexOf('?')>-1?'&':'?')+'embedded=true';
   }
+  var painel=document.querySelector('.painel');
+  function dimensiona(){
+    var v=window.visualViewport, w=v?v.width:window.innerWidth, h=v?v.height:window.innerHeight;
+    var ph=Math.min(h*0.9, w*0.94*16/9), pw=ph*9/16;
+    painel.style.width=Math.round(pw)+'px'; painel.style.height=Math.round(ph)+'px';
+  }
+  window.addEventListener('resize',dimensiona);
+  if(window.visualViewport) visualViewport.addEventListener('resize',dimensiona);
   function abrir(){
+    dimensiona();
     if(!carregou){
       carregou=true;
       if(FORM_URL){
