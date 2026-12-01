@@ -109,30 +109,21 @@
   .pronto #mapa .anel{animation-delay:1.6s}
   @keyframes anel{0%,100%{box-shadow:0 0 0 0 rgba(227,231,238,0);opacity:1}50%{box-shadow:0 0 22px 3px rgba(227,231,238,.28);opacity:1}}
 
-  /* confirmação de presença */
-  .janela{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;
-    background:rgba(2,14,40,.86);
-    opacity:0;pointer-events:none;transition:opacity .45s ease}
-  .janela.aberta{opacity:1;pointer-events:auto}
-  /* mesma regra de tamanho do palco: segue a tela do celular (9:16), sem depender de zoom */
-  .painel{position:relative;display:flex;flex-direction:column;flex:none;
-    width:min(94vw, 90vh * 9 / 16);height:min(90vh, 94vw * 16 / 9);
+  /* confirmação de presença (mesma estrutura do convite Anna Lua) */
+  .janela{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(2,14,40,.88);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+  .janela.aberta{opacity:1;visibility:visible;transition:opacity .4s ease}
+  .caixa{position:relative;display:flex;flex-direction:column;width:min(100%,460px);height:min(88vh,820px);
     background:linear-gradient(180deg,#0a2d6e,#06245e 30%,#041c4c);border:1px solid rgba(227,231,238,.55);
-    box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  @supports (height:100dvh){ .painel{width:min(94vw, 90dvh * 9 / 16);height:min(90dvh, 94vw * 16 / 9)} }
-  .painel::before{content:"";position:absolute;inset:7px;border:1px solid rgba(227,231,238,.22);pointer-events:none}
-  .painel header{padding:22px 54px 16px;text-align:center}
-  .painel h2{font-weight:400;font-size:clamp(17px,4.6vw,22px);letter-spacing:.16em;text-transform:uppercase;color:var(--prata)}
-  .painel header span{display:block;width:44%;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--prata-escuro),transparent)}
-  .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;cursor:pointer;z-index:2}
-  .fechar:focus{outline:none}
+    box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+  .caixa::before{content:"";position:absolute;inset:6px;border:1px solid rgba(227,231,238,.22);pointer-events:none}
+  .caixa header{position:relative;padding:20px 52px 14px;text-align:center;flex:none}
+  .caixa h2{font-weight:400;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--prata)}
+  .caixa header span{display:block;width:44%;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--prata-escuro),transparent)}
+  .fechar{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;cursor:pointer}
   .fechar::before,.fechar::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:1.5px;background:var(--prata)}
   .fechar::before{transform:translate(-50%,-50%) rotate(45deg)} .fechar::after{transform:translate(-50%,-50%) rotate(-45deg)}
-  .formulario{position:relative;flex:1;margin:0 12px 12px;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
-  /* iPhone: o Safari estica o iframe até a largura do Forms; width:1px + min-width:100% prende na largura da janela */
-  .formulario iframe{position:absolute;top:0;left:0;width:1px;min-width:100%;max-width:100%;height:100%;border:0;display:block}
-  .aviso{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;
-    background:var(--azul);color:var(--prata);font-size:16px;letter-spacing:.08em;line-height:1.6}
+  .caixa iframe{position:relative;flex:1;width:auto;margin:0 10px 10px;border:0;background:#fff;display:block}
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
@@ -141,6 +132,15 @@
 </head>
 <body>
 <div class="entorno" aria-hidden="true"></div>
+
+<div class="janela" id="janela" role="dialog" aria-modal="true" aria-labelledby="titulo-rsvp">
+  <div class="caixa">
+    <header><h2 id="titulo-rsvp">Confirme sua presença</h2><span></span>
+      <button class="fechar" id="fechar" type="button" aria-label="Fechar"></button></header>
+    <iframe id="formulario" title="Formulário de confirmação de presença"></iframe>
+  </div>
+</div>
+
 
 <main class="palco" id="palco" aria-label="Convite N&amp;A Consultores: 19 de dezembro de 2026, às 17h, Cerimonial Villas">
   <div class="fundo"></div>
@@ -195,21 +195,13 @@
   <div class="veu" aria-hidden="true"></div>
 </main>
 
-<div class="janela" id="janela" role="dialog" aria-modal="true" aria-labelledby="titulo-rsvp" aria-hidden="true">
-  <div class="painel">
-    <button class="fechar" id="fechar" type="button" aria-label="Fechar"></button>
-    <header><h2 id="titulo-rsvp">Confirme sua presença</h2><span></span></header>
-    <div class="formulario" id="formulario"></div>
-  </div>
-</div>
-
 <script>
 (function(){
   /* ▼ Cole aqui o link do Google Forms (o normal, de "Enviar"). */
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdQgkDaZjAGkRUaZ4LN567Vcs8cculUiyny8UPrk5EYZijqXQ/viewform';
 
-  var palco=document.getElementById('palco'), janela=document.getElementById('janela'),
-      formulario=document.getElementById('formulario'), carregou=false;
+  var palco=document.getElementById('palco'),
+      janela=document.getElementById('janela');
 
   /* espera as imagens para animar tudo junto */
   var imgs=[].slice.call(document.images), fundo=new Image(); fundo.src='img/fundo.jpg'; imgs.push(fundo);
@@ -227,33 +219,18 @@
     }); });
   }
 
-  function linkEmbutido(u){
-    if(!u) return '';
-    u=u.replace(/\/viewform.*$/,'/viewform');
-    return u+(u.indexOf('?')>-1?'&':'?')+'embedded=true';
+  var frame=document.getElementById('formulario');
+  var LINK=FORM_URL.replace(/\/viewform.*$/,'/viewform')+'?embedded=true';
+  function abrir(e){
+    if(e) e.preventDefault();
+    if(frame.getAttribute('src')!==LINK) frame.setAttribute('src',LINK);
+    janela.classList.add('aberta');
   }
-  function abrir(){
-    if(!carregou){
-      carregou=true;
-      if(FORM_URL){
-        var f=document.createElement('iframe');
-        f.src=linkEmbutido(FORM_URL); f.title='Formulário de confirmação de presença'; f.setAttribute('scrolling','yes'); f.setAttribute('width','100%');
-        formulario.appendChild(f);
-      } else {
-        formulario.innerHTML='<div class="aviso">A confirmação de presença estará disponível em breve.</div>';
-      }
-    }
-    janela.classList.add('aberta'); janela.setAttribute('aria-hidden','false');
-    document.getElementById('fechar').focus();
-  }
-  function fechar(){
-    janela.classList.remove('aberta'); janela.setAttribute('aria-hidden','true');
-    document.getElementById('rsvp').focus();
-  }
+  function fechar(){ janela.classList.remove('aberta'); }
   document.getElementById('rsvp').addEventListener('click',abrir);
   document.getElementById('fechar').addEventListener('click',fechar);
   janela.addEventListener('click',function(e){ if(e.target===janela) fechar(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&janela.classList.contains('aberta')) fechar(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') fechar(); });
 })();
 </script>
 </body>
